@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friendbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --cream: #f5f0e8;
+    --warm: #e8dfc8;
+    --accent: #c8472a;
+    --accent2: #2a6b5e;
+    --gold: #c9a84c;
+    --muted: #8a7e6e;
+    --card-bg: #faf7f2;
+    --border: #d4c9b0;
+    --shadow: rgba(26,18,9,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, rgba(201,168,76,0.12) 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 100%, rgba(200,71,42,0.08) 0%, transparent 55%);
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--cream);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-block {
+    padding: 18px 0;
+    border-right: 1.5px solid var(--border);
+    padding-right: 32px;
+    margin-right: 24px;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -1px;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  .tagline {
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .friend-count {
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .friend-count strong {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+    display: block;
+    line-height: 1;
+  }
+
+  .btn-add {
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    padding: 12px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-add:hover { background: var(--accent); }
+  .btn-add:active { transform: scale(0.97); }
+
+  /* LAYOUT */
+  .app-layout {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    min-height: calc(100vh - 73px);
+  }
+
+  /* FRIENDS LIST */
+  .list-panel {
+    border-right: 1.5px solid var(--border);
+    padding: 36px 40px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .search-bar {
+    margin-left: auto;
+    position: relative;
+  }
+
+  .search-bar input {
+    border: 1.5px solid var(--border);
+    background: transparent;
+    padding: 8px 14px 8px 34px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    color: var(--ink);
+    outline: none;
+    width: 200px;
+    transition: border-color 0.2s;
+  }
+
+  .search-bar input:focus { border-color: var(--ink); }
+
+  .search-bar svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+  }
+
+  /* FRIEND CARD */
+  .friends-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .friend-card {
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+
+  .friend-card:hover { background: rgba(201,168,76,0.06); margin: 0 -40px; padding-left: 40px; padding-right: 40px; }
+
+  .avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--cream);
+    flex-shrink: 0;
+  }
+
+  .friend-info { min-width: 0; }
+
+  .friend-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .friend-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .friend-meta span { display: flex; align-items: center; gap: 4px; }
+
+  .genre-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 1px solid;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    margin-top: 5px;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .friend-card:hover .card-actions { opacity: 1; }
+
+  .btn-icon {
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+
+  .btn-icon:hover.edit { border-color: var(--accent2); color: var(--accent2); }
+  .btn-icon:hover.delete { border-color: var(--accent); color: var(--accent); }
+
+  .empty-state {
+    text-align: center;
+    padding: 80px 40px;
+    color: var(--muted);
+  }
+
+  .empty-state svg { margin-bottom: 16px; opacity: 0.3; }
+
+  .empty-state p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+    color: var(--ink);
+    opacity: 0.5;
+  }
+
+  .empty-state small { font-size: 0.82rem; }
+
+  /* FORM PANEL */
+  .form-panel {
+    background: var(--card-bg);
+    padding: 36px 36px;
+    position: sticky;
+    top: 73px;
+    height: calc(100vh - 73px);
+    overflow-y: auto;
+  }
+
+  .form-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .form-subtitle {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    padding: 10px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--ink);
+    background: rgba(255,255,255,0.5);
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.5;
+  }
+
+  .select-wrapper {
+    position: relative;
+  }
+
+  .select-wrapper::after {
+    content: '▾';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .field .hint {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .field .error {
+    font-size: 0.7rem;
+    color: var(--accent);
+    margin-top: 4px;
+    display: none;
+  }
+
+  .field.has-error input,
+  .field.has-error select,
+  .field.has-error textarea {
+    border-color: var(--accent);
+  }
+
+  .field.has-error .error { display: block; }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-submit {
+    flex: 1;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    padding: 13px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-submit:hover { background: var(--accent2); }
+
+  .btn-cancel {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    padding: 13px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-cancel:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--ink);
+    color: var(--cream);
+    padding: 12px 24px;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--accent2); }
+  .toast.error { background: var(--accent); }
+
+  /* DELETE CONFIRM */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,18,9,0.5);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    padding: 36px;
+    max-width: 380px;
+    width: 90%;
+    animation: modalIn 0.2s ease;
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+  }
+
+  .modal p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .modal-actions { display: flex; gap: 10px; }
+
+  .btn-danger {
+    flex: 1;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-danger:hover { opacity: 0.88; }
+
+  /* MUSIC GENRE COLORS */
+  .g-rock { color: #c8472a; border-color: #c8472a; background: rgba(200,71,42,0.06); }
+  .g-jazz { color: #7a5c2e; border-color: #c9a84c; background: rgba(201,168,76,0.1); }
+  .g-pop { color: #8b2e8b; border-color: #8b2e8b; background: rgba(139,46,139,0.07); }
+  .g-classical { color: #2a6b5e; border-color: #2a6b5e; background: rgba(42,107,94,0.08); }
+  .g-hiphop { color: #1a1a1a; border-color: #1a1a1a; background: rgba(26,26,26,0.07); }
+  .g-electronic { color: #1a4f8a; border-color: #1a4f8a; background: rgba(26,79,138,0.08); }
+  .g-country { color: #6b4c1e; border-color: #6b4c1e; background: rgba(107,76,30,0.08); }
+  .g-rb { color: #6b1e4c; border-color: #6b1e4c; background: rgba(107,30,76,0.08); }
+  .g-folk { color: #3d6b2e; border-color: #3d6b2e; background: rgba(61,107,46,0.08); }
+  .g-metal { color: #3a3a3a; border-color: #3a3a3a; background: rgba(58,58,58,0.09); }
+  .g-blues { color: #1e3a6b; border-color: #1e3a6b; background: rgba(30,58,107,0.08); }
+  .g-reggae { color: #2e7a1e; border-color: #2e7a1e; background: rgba(46,122,30,0.08); }
+  .g-other { color: var(--muted); border-color: var(--border); background: transparent; }
+
+  @media (max-width: 900px) {
+    .app-layout { grid-template-columns: 1fr; }
+    .form-panel { position: static; height: auto; }
+    .list-panel { padding: 24px 20px; }
+    header { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center">
+    <div class="logo-block">
+      <div class="logo">Friend<span>book</span></div>
+      <div class="tagline">Your personal circle</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="friend-count">
+      <strong id="headerCount">0</strong>
+      friends
+    </div>
+    <button class="btn-add" onclick="resetForm()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Friend
+    </button>
+  </div>
+</header>
+
+<div class="app-layout">
+
+  <!-- LIST PANEL -->
+  <div class="list-panel">
+    <div class="section-header">
+      <h2 class="section-title">My Friends</h2>
+      <div class="search-bar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="Search friends…" oninput="renderList()">
+      </div>
+    </div>
+    <div class="friends-grid" id="friendsList"></div>
+  </div>
+
+  <!-- FORM PANEL -->
+  <div class="form-panel">
+    <div class="form-title" id="formTitle">Add a Friend</div>
+    <div class="form-subtitle" id="formSubtitle">New record</div>
+
+    <div class="form-row">
+      <div class="field" id="f-firstname">
+        <label>First Name *</label>
+        <input type="text" id="firstname" placeholder="Jane">
+        <div class="error">Required field</div>
+      </div>
+      <div class="field" id="f-surname">
+        <label>Surname *</label>
+        <input type="text" id="surname" placeholder="Doe">
+        <div class="error">Required field</div>
+      </div>
+    </div>
+
+    <div class="field" id="f-email">
+      <label>Email Address *</label>
+      <input type="email" id="email" placeholder="jane@example.com">
+      <div class="error">Valid email required</div>
+    </div>
+
+    <div class="field" id="f-phone">
+      <label>Phone Number</label>
+      <input type="tel" id="phone" placeholder="+55 51 9 9999-9999">
+    </div>
+
+    <div class="field" id="f-genre">
+      <label>Favourite Music Genre *</label>
+      <div class="select-wrapper">
+        <select id="genre">
+          <option value="">— Select a genre —</option>
+          <option value="rock">🎸 Rock</option>
+          <option value="jazz">🎷 Jazz</option>
+          <option value="pop">🎤 Pop</option>
+          <option value="classical">🎻 Classical</option>
+          <option value="hiphop">🎧 Hip-Hop</option>
+          <option value="electronic">🎛️ Electronic</option>
+          <option value="country">🤠 Country</option>
+          <option value="rb">🎙️ R&amp;B</option>
+          <option value="folk">🪕 Folk</option>
+          <option value="metal">🤘 Metal</option>
+          <option value="blues">🎺 Blues</option>
+          <option value="reggae">🌴 Reggae</option>
+          <option value="other">🎵 Other</option>
+        </select>
+      </div>
+      <div class="error">Please select a genre</div>
+    </div>
+
+    <div class="field">
+      <label>Notes &amp; Description</label>
+      <textarea id="notes" placeholder="How you met, shared interests, things to remember…"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="resetForm()">Clear</button>
+      <button class="btn-submit" onclick="saveFriend()">Save Friend</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <h3>Remove Friend?</h3>
+    <p id="deleteModalText">This will permanently remove this person from your list. Are you sure?</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Keep</button>
+      <button class="btn-danger" onclick="confirmDelete()">Remove</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── STATE ──────────────────────────────────────────────────────────────
+  let friends = JSON.parse(localStorage.getItem('friendbook') || '[]');
+  let editingId = null;
+  let deleteTargetId = null;
+
+  const GENRE_LABELS = {
+    rock:'Rock', jazz:'Jazz', pop:'Pop', classical:'Classical',
+    hiphop:'Hip-Hop', electronic:'Electronic', country:'Country',
+    rb:'R&B', folk:'Folk', metal:'Metal', blues:'Blues',
+    reggae:'Reggae', other:'Other'
+  };
+
+  const AVATAR_COLORS = [
+    '#c8472a','#2a6b5e','#c9a84c','#1a4f8a','#6b1e4c',
+    '#3d6b2e','#7a3a1a','#2e4a7a','#5e2a6b','#1e6b4c'
+  ];
+
+  // ── STORAGE ──────────────────────────────────────────────────────────
+  function save() {
+    localStorage.setItem('friendbook', JSON.stringify(friends));
+  }
+
+  // ── RENDER ───────────────────────────────────────────────────────────
+  function getAvatarColor(name) {
+    let hash = 0;
+    for (let c of name) hash = (hash << 5) - hash + c.charCodeAt(0);
+    return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+  }
+
+  function initials(f) {
+    return ((f.firstname[0] || '') + (f.surname[0] || '')).toUpperCase();
+  }
+
+  function renderList() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const list = document.getElementById('friendsList');
+    const filtered = friends.filter(f =>
+      (f.firstname + ' ' + f.surname + ' ' + f.email).toLowerCase().includes(q)
+    );
+
+    document.getElementById('headerCount').textContent = friends.length;
+
+    if (filtered.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <p>${friends.length === 0 ? 'No friends yet' : 'No results found'}</p>
+          <small>${friends.length === 0 ? 'Add your first friend using the form →' : 'Try a different search term'}</small>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(f => {
+      const color = getAvatarColor(f.firstname + f.surname);
+      const genreClass = f.genre ? `g-${f.genre}` : 'g-other';
+      const genreLabel = GENRE_LABELS[f.genre] || 'Other';
+      return `
+        <div class="friend-card" onclick="editFriend('${f.id}')">
+          <div class="avatar" style="background:${color}">${initials(f)}</div>
+          <div class="friend-info">
+            <div class="friend-name">${esc(f.firstname)} ${esc(f.surname)}</div>
+            <div class="friend-meta">
+              <span>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                ${esc(f.email)}
+              </span>
+              ${f.phone ? `<span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>${esc(f.phone)}</span>` : ''}
+            </div>
+            <span class="genre-badge ${genreClass}">${genreLabel}</span>
+          </div>
+          <div class="card-actions">
+            <button class="btn-icon edit" onclick="event.stopPropagation();editFriend('${f.id}')" title="Edit">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="btn-icon delete" onclick="event.stopPropagation();openDeleteModal('${f.id}')" title="Remove">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function esc(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── FORM ─────────────────────────────────────────────────────────────
+  function resetForm() {
+    editingId = null;
+    document.getElementById('formTitle').textContent = 'Add a Friend';
+    document.getElementById('formSubtitle').textContent = 'New record';
+    document.getElementById('firstname').value = '';
+    document.getElementById('surname').value = '';
+    document.getElementById('email').value = '';
+    document.getElementById('phone').value = '';
+    document.getElementById('genre').value = '';
+    document.getElementById('notes').value = '';
+    clearErrors();
+    document.getElementById('firstname').focus();
+  }
+
+  function editFriend(id) {
+    const f = friends.find(x => x.id === id);
+    if (!f) return;
+    editingId = id;
+    document.getElementById('formTitle').textContent = 'Edit Friend';
+    document.getElementById('formSubtitle').textContent = `${f.firstname} ${f.surname}`;
+    document.getElementById('firstname').value = f.firstname;
+    document.getElementById('surname').value = f.surname;
+    document.getElementById('email').value = f.email;
+    document.getElementById('phone').value = f.phone || '';
+    document.getElementById('genre').value = f.genre || '';
+    document.getElementById('notes').value = f.notes || '';
+    clearErrors();
+    document.querySelector('.form-panel').scrollTop = 0;
+  }
+
+  function clearErrors() {
+    ['firstname','surname','email','genre'].forEach(id => {
+      document.getElementById(`f-${id}`)?.classList.remove('has-error');
+    });
+  }
+
+  function validate() {
+    let ok = true;
+    const fields = [
+      { id:'firstname', check: v => v.trim().length > 0 },
+      { id:'surname',   check: v => v.trim().length > 0 },
+      { id:'email',     check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+      { id:'genre',     check: v => v !== '' },
+    ];
+    clearErrors();
+    fields.forEach(({ id, check }) => {
+      const val = document.getElementById(id).value;
+      if (!check(val)) {
+        document.getElementById(`f-${id}`).classList.add('has-error');
+        ok = false;
+      }
+    });
+    return ok;
+  }
+
+  function saveFriend() {
+    if (!validate()) { showToast('Please fix the highlighted fields', 'error'); return; }
+
+    const data = {
+      firstname: document.getElementById('firstname').value.trim(),
+      surname:   document.getElementById('surname').value.trim(),
+      email:     document.getElementById('email').value.trim(),
+      phone:     document.getElementById('phone').value.trim(),
+      genre:     document.getElementById('genre').value,
+      notes:     document.getElementById('notes').value.trim(),
+    };
+
+    if (editingId) {
+      const idx = friends.findIndex(x => x.id === editingId);
+      friends[idx] = { ...friends[idx], ...data };
+      showToast('Friend updated ✓', 'success');
+    } else {
+      friends.unshift({ id: Date.now().toString(), ...data });
+      showToast('Friend added ✓', 'success');
+    }
+
+    save();
+    renderList();
+    resetForm();
+  }
+
+  // ── DELETE ────────────────────────────────────────────────────────────
+  function openDeleteModal(id) {
+    deleteTargetId = id;
+    const f = friends.find(x => x.id === id);
+    document.getElementById('deleteModalText').textContent =
+      `This will permanently remove ${f ? f.firstname + ' ' + f.surname : 'this friend'} from your list.`;
+    document.getElementById('deleteModal').classList.add('active');
+  }
+
+  function closeModal() {
+    deleteTargetId = null;
+    document.getElementById('deleteModal').classList.remove('active');
+  }
+
+  function confirmDelete() {
+    if (!deleteTargetId) return;
+    friends = friends.filter(x => x.id !== deleteTargetId);
+    if (editingId === deleteTargetId) resetForm();
+    save();
+    renderList();
+    closeModal();
+    showToast('Friend removed', 'error');
+  }
+
+  // ── TOAST ─────────────────────────────────────────────────────────────
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = `toast ${type}`, 2500);
+  }
+
+  // ── KEYBOARD ──────────────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeModal();
+      if (editingId) resetForm();
+    }
+  });
+
+  document.getElementById('deleteModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  // ── INIT ──────────────────────────────────────────────────────────────
+  renderList();
+</script>
+</body>
+</html>
