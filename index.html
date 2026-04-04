@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friendbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<script src="backend.js"></script>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center">
+    <div class="logo-block">
+      <div class="logo">Friend<span>book</span></div>
+      <div class="tagline">Your personal circle</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="friend-count">
+      <strong id="headerCount">0</strong>
+      friends
+    </div>
+    <button class="btn-add" onclick="resetForm()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Friend
+    </button>
+  </div>
+</header>
+
+<div class="app-layout">
+
+  <!-- LIST PANEL -->
+  <div class="list-panel">
+    <div class="section-header">
+      <h2 class="section-title">My Friends</h2>
+      <div class="search-bar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="Search friends…" oninput="renderList()">
+      </div>
+    </div>
+    <div class="friends-grid" id="friendsList"></div>
+  </div>
+
+  <!-- FORM PANEL -->
+  <div class="form-panel">
+    <div class="form-title" id="formTitle">Add a Friend</div>
+    <div class="form-subtitle" id="formSubtitle">New record</div>
+
+    <div class="form-row">
+      <div class="field" id="f-firstname">
+        <label>First Name *</label>
+        <input type="text" id="firstname" placeholder="Jane">
+        <div class="error">Required field</div>
+      </div>
+      <div class="field" id="f-surname">
+        <label>Surname *</label>
+        <input type="text" id="surname" placeholder="Doe">
+        <div class="error">Required field</div>
+      </div>
+    </div>
+
+    <div class="field" id="f-email">
+      <label>Email Address *</label>
+      <input type="email" id="email" placeholder="jane@example.com">
+      <div class="error">Valid email required</div>
+    </div>
+
+    <div class="field" id="f-phone">
+      <label>Phone Number</label>
+      <input type="tel" id="phone" placeholder="+55 51 9 9999-9999">
+    </div>
+
+    <div class="field" id="f-genre">
+      <label>Favourite Music Genre *</label>
+      <div class="select-wrapper">
+        <select id="genre">
+          <option value="">— Select a genre —</option>
+          <option value="rock">🎸 Rock</option>
+          <option value="jazz">🎷 Jazz</option>
+          <option value="pop">🎤 Pop</option>
+          <option value="classical">🎻 Classical</option>
+          <option value="hiphop">🎧 Hip-Hop</option>
+          <option value="electronic">🎛️ Electronic</option>
+          <option value="country">🤠 Country</option>
+          <option value="rb">🎙️ R&amp;B</option>
+          <option value="folk">🪕 Folk</option>
+          <option value="metal">🤘 Metal</option>
+          <option value="blues">🎺 Blues</option>
+          <option value="reggae">🌴 Reggae</option>
+          <option value="other">🎵 Other</option>
+        </select>
+      </div>
+      <div class="error">Please select a genre</div>
+    </div>
+
+    <div class="field">
+      <label>Notes &amp; Description</label>
+      <textarea id="notes" placeholder="How you met, shared interests, things to remember…"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="resetForm()">Clear</button>
+      <button class="btn-submit" onclick="saveFriend()">Save Friend</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <h3>Remove Friend?</h3>
+    <p id="deleteModalText">This will permanently remove this person from your list. Are you sure?</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Keep</button>
+      <button class="btn-danger" onclick="confirmDelete()">Remove</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+</body>
+</html>
